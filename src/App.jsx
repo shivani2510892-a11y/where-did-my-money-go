@@ -16,10 +16,37 @@ import Expenses from './components/Expenses';
 import BudgetSettings from './components/BudgetSettings';
 import Insights from './components/Insights';
 import Profile from './components/Profile';
+import { supabase, signInWithGoogle, signOut } from './lib/supabase';
 
 export default function App() {
-  const [view, setView] = useState('landing'); // landing, onboarding, dashboard, expenses, budget, insights, profile
+  const [view, setView] = useState('dashboard'); // dashboard, expenses, budget, insights, profile
   const [isOnboarded, setIsOnboarded] = useState(false);
+
+  // Supabase auth session
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleSignIn = async () => {
+    const { error } = await signInWithGoogle();
+    if (error) console.error('Google sign-in failed', error);
+  };
+
+  const handleSignOut = async () => {
+    const { error } = await signOut();
+    if (error) console.error('Sign out failed', error);
+    setView('dashboard');
+  };
   
   // Core Budget State
   const [user, setUser] = useState({
@@ -45,7 +72,6 @@ export default function App() {
         setCategories(parsed.categories || []);
         setExpenses(parsed.expenses || []);
         setIsOnboarded(parsed.isOnboarded || false);
-        setView(parsed.isOnboarded ? 'dashboard' : 'landing');
       } catch (err) {
         console.error("Error loading local storage data", err);
       }
@@ -129,29 +155,26 @@ export default function App() {
     setCategories([]);
     setExpenses([]);
     setIsOnboarded(false);
-    setView('landing');
+    setView('dashboard');
   };
+
+  // Identity comes from the Supabase session; college etc. still from local state
+  const authUser = session
+    ? {
+        name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || '',
+        email: session.user.email || '',
+        isLoggedIn: true
+      }
+    : null;
+  const currentUser = authUser ? { ...user, ...authUser } : user;
 
   // Render Sub views
   const renderActiveView = () => {
     switch (view) {
-      case 'landing':
-        return (
-          <LandingPage 
-            onGetStarted={() => setView('onboarding')}
-            onLoginGoogle={() => setView('onboarding')}
-          />
-        );
-      case 'onboarding':
-        return (
-          <Onboarding 
-            onComplete={handleOnboardingComplete}
-          />
-        );
       case 'dashboard':
         return (
-          <Dashboard 
-            user={user}
+          <Dashboard
+            user={currentUser}
             totalBudget={totalBudget}
             budgetPeriod={budgetPeriod}
             categories={categories}
@@ -188,12 +211,13 @@ export default function App() {
         );
       case 'profile':
         return (
-          <Profile 
-            user={user}
+          <Profile
+            user={currentUser}
             totalBudget={totalBudget}
             budgetPeriod={budgetPeriod}
             categories={categories}
             onResetApp={handleResetApp}
+            onSignOut={handleSignOut}
           />
         );
       default:
@@ -201,9 +225,15 @@ export default function App() {
     }
   };
 
-  // Render Onboarding or Landing pages full screen
-  if (!isOnboarded || view === 'landing' || view === 'onboarding') {
-    return renderActiveView();
+  // Full-screen gates: auth check → landing (signed out) → onboarding (first run)
+  if (authLoading) {
+    return null;
+  }
+  if (!session) {
+    return <LandingPage onGetStarted={handleSignIn} onLoginGoogle={handleSignIn} />;
+  }
+  if (!isOnboarded) {
+    return <Onboarding user={authUser} onComplete={handleOnboardingComplete} />;
   }
 
   // Sidebar link items config
@@ -247,15 +277,16 @@ export default function App() {
 
         <div className="sidebar-profile">
           <div className="avatar">
-            {user.name ? user.name[0] : 'U'}
+            {currentUser.name ? currentUser.name[0] : 'U'}
           </div>
           <div className="avatar-info">
-            <span className="avatar-name">{user.name || 'Student'}</span>
-            <span className="avatar-email">{user.email || ''}</span>
+            <span className="avatar-name">{currentUser.name || 'Student'}</span>
+            <span className="avatar-email">{currentUser.email || ''}</span>
           </div>
-          <button 
-            onClick={handleResetApp} 
-            title="Start Fresh / Reset Data" 
+          <button
+            onClick={handleSignOut}
+            title="Sign Out"
+            aria-label="Sign Out"
             style={{ 
               marginLeft: 'auto', 
               background: 'transparent', 

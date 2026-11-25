@@ -2,16 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { ArrowRight, ArrowLeft, Plus, Trash2, Check, ShieldAlert, Sparkles } from 'lucide-react';
 import { categoryLibrary } from '../data/categoryLibrary';
 
-export default function Onboarding({ onComplete }) {
-  const [step, setStep] = useState(1); // 1: Google Login, 2: Budget Setting, 3: Categories, 4: Priorities, 5: Allocation
-  
-  // State for onboarding data
-  const [user, setUser] = useState({
-    name: '',
-    email: '',
-    college: '',
-    isLoggedIn: false
-  });
+export default function Onboarding({ user, onComplete }) {
+  const [step, setStep] = useState(2); // 2: Budget Setting, 3: Categories, 4: Priorities, 5: Allocation (sign-in happens before onboarding)
   
   const [totalBudget, setTotalBudget] = useState('');
   const [budgetPeriod, setBudgetPeriod] = useState('monthly');
@@ -60,11 +52,6 @@ export default function Onboarding({ onComplete }) {
   };
 
   // Handle Google Login Simulation
-  const handleGoogleLogin = (mockName, mockEmail) => {
-    setUser(prev => ({ ...prev, name: mockName, email: mockEmail, isLoggedIn: true }));
-    setStep(2);
-  };
-  
   // Handle Category Toggle
   const toggleCategory = (id) => {
     if (selectedCategoryIds.includes(id)) {
@@ -231,7 +218,7 @@ export default function Onboarding({ onComplete }) {
   };
 
   const handleBack = () => {
-    if (step > 1) {
+    if (step > 2) {
       setStep(prev => prev - 1);
     }
   };
@@ -241,55 +228,18 @@ export default function Onboarding({ onComplete }) {
       <div className="onboarding-card">
         
         {/* Progress Dots */}
-        {step > 1 && (
-          <div className="onboarding-steps-bar">
-            <div className="onboarding-steps-line"></div>
-            {[2, 3, 4, 5].map((s) => (
-              <div 
-                key={s} 
-                className={`onboarding-step-dot ${step === s ? 'active' : ''} ${step > s ? 'completed' : ''}`}
-              >
-                {step > s ? <Check size={14} /> : s - 1}
-              </div>
-            ))}
-          </div>
-        )}
+        <div className="onboarding-steps-bar">
+          <div className="onboarding-steps-line"></div>
+          {[2, 3, 4, 5].map((s) => (
+            <div 
+              key={s} 
+              className={`onboarding-step-dot ${step === s ? 'active' : ''} ${step > s ? 'completed' : ''}`}
+            >
+              {step > s ? <Check size={14} /> : s - 1}
+            </div>
+          ))}
+        </div>
         
-        {/* Step 1: Google Login */}
-        {step === 1 && (
-          <div style={{ animation: 'fadeIn 0.3s ease-out' }}>
-            <div className="onboarding-header">
-              <span className="brand-icon" style={{ margin: '0 auto 1.5rem auto' }}>💰</span>
-              <h1 className="onboarding-title">Where Did My Money Go?</h1>
-              <p className="onboarding-subtitle">Log in to create your personal student dashboard.</p>
-            </div>
-            
-            <div className="google-login-box">
-              <button className="google-account-btn" onClick={() => handleGoogleLogin('Alex Smith', 'alex.smith@college.edu')}>
-                <div className="google-avatar" style={{ background: '#3b82f6' }}>A</div>
-                <div className="google-info">
-                  <span className="google-name">Alex Smith</span>
-                  <span className="google-email">alex.smith@college.edu</span>
-                </div>
-                <div className="google-logo-icon">🔑</div>
-              </button>
-              
-              <button className="google-account-btn" onClick={() => handleGoogleLogin('Priya Sharma', 'priya.sharma@gmail.com')}>
-                <div className="google-avatar" style={{ background: '#10b981' }}>P</div>
-                <div className="google-info">
-                  <span className="google-name">Priya Sharma (Personal)</span>
-                  <span className="google-email">priya.sharma@gmail.com</span>
-                </div>
-                <div className="google-logo-icon">🔑</div>
-              </button>
-              
-              <p style={{ fontSize: '0.75rem', color: 'var(--slate-600)', textAlign: 'center', marginTop: '1rem' }}>
-                Note: In this MVP version, authentication is simulated using your browser's local sandbox storage.
-              </p>
-            </div>
-          </div>
-        )}
-
         {/* Step 2: Budget Setting */}
         {step === 2 && (
           <div style={{ animation: 'fadeIn 0.3s ease-out' }}>
@@ -347,10 +297,7 @@ export default function Onboarding({ onComplete }) {
                 )}
               </div>
               
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem' }}>
-                <button className="btn btn-secondary" onClick={handleBack}>
-                  <ArrowLeft size={16} /> Back
-                </button>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
                 <button className="btn btn-primary" onClick={handleProceed} disabled={totalBudget === '' || totalBudget < 1000}>
                   Next <ArrowRight size={16} />
                 </button>

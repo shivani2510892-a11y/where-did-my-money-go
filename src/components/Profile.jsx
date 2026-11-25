@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { User, Mail, GraduationCap, RefreshCw, LogOut, CheckCircle, ShieldAlert, Sparkles } from 'lucide-react';
 
-export default function Profile({ user, onResetApp, categories, totalBudget, budgetPeriod }) {
+export default function Profile({ user, onResetApp, onSignOut, categories, totalBudget, budgetPeriod }) {
   const [showConfirmReset, setShowConfirmReset] = useState(false);
 
   const handleResetClick = () => {
@@ -89,6 +89,10 @@ export default function Profile({ user, onResetApp, categories, totalBudget, bud
           </div>
         </div>
       </div>
+
+      <button className="btn btn-secondary" onClick={onSignOut} style={{ width: '100%', marginBottom: '1.5rem' }}>
+        <LogOut size={16} /> Sign Out
+      </button>
 
       {/* Danger Zone Reset Data Card */}
       <div className="card" style={{ border: '1px solid rgba(244, 63, 94, 0.2)', background: 'var(--rose-50)', padding: '1.5rem' }}>
