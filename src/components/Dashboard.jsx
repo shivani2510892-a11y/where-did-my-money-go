@@ -3,6 +3,7 @@ import { Plus, HelpCircle, ArrowRight, ShieldAlert, Sparkles, TrendingUp, AlertT
 
 export default function Dashboard({ 
   user,
+  saving,
   totalBudget, 
   budgetPeriod, 
   categories, 
@@ -40,16 +41,17 @@ export default function Dashboard({
   const totalSpentPercentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
 
   // Handle Add Expense
-  const handleExpenseSubmit = (e) => {
+  const handleExpenseSubmit = async (e) => {
     e.preventDefault();
     if (!expenseAmount || isNaN(expenseAmount) || parseFloat(expenseAmount) <= 0) return;
     
-    onAddExpense({
+    const ok = await onAddExpense({
       amount: parseFloat(expenseAmount),
       categoryId: expenseCategory,
       description: expenseDesc.trim(),
       date: expenseDate
     });
+    if (!ok) return; // keep the form open so nothing is lost; App shows the error
     
     // Reset Form
     setExpenseAmount('');
@@ -545,8 +547,8 @@ export default function Dashboard({
                 <button type="button" className="btn btn-secondary" onClick={() => setShowAddModal(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Add Expense
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  {saving ? 'Saving…' : 'Add Expense'}
                 </button>
               </div>
             </form>

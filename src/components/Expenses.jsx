@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Search, Plus, Trash2, Download, Filter, Calendar, FileSpreadsheet } from 'lucide-react';
 
-export default function Expenses({ categories, expenses, onAddExpense, onDeleteExpense }) {
+export default function Expenses({ categories, expenses, onAddExpense, onDeleteExpense, saving }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [sortBy, setSortBy] = useState('date-desc'); // date-desc, date-asc, amount-desc, amount-asc
@@ -13,16 +13,17 @@ export default function Expenses({ categories, expenses, onAddExpense, onDeleteE
   const [expenseDesc, setExpenseDesc] = useState('');
   const [expenseDate, setExpenseDate] = useState(new Date().toISOString().split('T')[0]);
 
-  const handleExpenseSubmit = (e) => {
+  const handleExpenseSubmit = async (e) => {
     e.preventDefault();
     if (!expenseAmount || isNaN(expenseAmount) || parseFloat(expenseAmount) <= 0) return;
     
-    onAddExpense({
+    const ok = await onAddExpense({
       amount: parseFloat(expenseAmount),
       categoryId: expenseCategory,
       description: expenseDesc.trim(),
       date: expenseDate
     });
+    if (!ok) return; // keep the form open; App shows the error
     
     setExpenseAmount('');
     setExpenseDesc('');
@@ -202,6 +203,7 @@ export default function Expenses({ categories, expenses, onAddExpense, onDeleteE
                         <button 
                           className="btn btn-secondary btn-icon btn-sm btn-danger"
                           onClick={() => onDeleteExpense(exp.id)}
+                          disabled={saving}
                           title="Delete transaction"
                           style={{ padding: '0.25rem', height: '2rem', width: '2rem' }}
                         >
@@ -295,8 +297,8 @@ export default function Expenses({ categories, expenses, onAddExpense, onDeleteE
                 <button type="button" className="btn btn-secondary" onClick={() => setShowAddModal(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Add Expense
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  {saving ? 'Saving…' : 'Add Expense'}
                 </button>
               </div>
             </form>

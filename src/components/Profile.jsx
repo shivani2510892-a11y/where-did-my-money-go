@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { User, Mail, GraduationCap, RefreshCw, LogOut, CheckCircle, ShieldAlert, Sparkles } from 'lucide-react';
 
-export default function Profile({ user, onResetApp, onSignOut, categories, totalBudget, budgetPeriod }) {
+export default function Profile({ user, onResetApp, onSignOut, saving, categories, totalBudget, budgetPeriod }) {
   const [showConfirmReset, setShowConfirmReset] = useState(false);
 
   const handleResetClick = () => {
@@ -82,9 +82,9 @@ export default function Profile({ user, onResetApp, onSignOut, categories, total
           </div>
 
           <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ color: 'var(--slate-600)' }}>Storage Sandbox</span>
+            <span style={{ color: 'var(--slate-600)' }}>Data Storage</span>
             <span style={{ fontWeight: 700, color: 'var(--emerald-600)', display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
-              🟢 LocalBrowser Active
+              🟢 Synced to Supabase
             </span>
           </div>
         </div>
@@ -97,10 +97,10 @@ export default function Profile({ user, onResetApp, onSignOut, categories, total
       {/* Danger Zone Reset Data Card */}
       <div className="card" style={{ border: '1px solid rgba(244, 63, 94, 0.2)', background: 'var(--rose-50)', padding: '1.5rem' }}>
         <h3 style={{ fontSize: '1.1rem', color: 'var(--rose-600)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <ShieldAlert size={20} /> Reset App Sandbox
+          <ShieldAlert size={20} /> Reset My Data
         </h3>
         <p style={{ fontSize: '0.85rem', color: 'var(--slate-600)', marginBottom: '1.5rem', lineHeight: '1.4' }}>
-          Wipe out all stored category settings, transaction history logs, and user configurations from your local browser sandbox and restart the onboarding process fresh.
+          Wipe out all stored category settings, transaction history logs, and user configurations from your account and restart the onboarding process fresh.
         </p>
 
         {!showConfirmReset ? (
@@ -116,7 +116,7 @@ export default function Profile({ user, onResetApp, onSignOut, categories, total
               <button className="btn btn-secondary" onClick={() => setShowConfirmReset(false)} style={{ flex: 1 }}>
                 Cancel
               </button>
-              <button className="btn btn-danger" onClick={confirmReset} style={{ flex: 1 }}>
+              <button className="btn btn-danger" onClick={confirmReset} disabled={saving} style={{ flex: 1 }}>
                 Yes, Delete Everything
               </button>
             </div>

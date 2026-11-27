@@ -6,7 +6,8 @@ export default function BudgetSettings({
   totalBudget: initialTotal, 
   budgetPeriod: initialPeriod, 
   categories: initialCategories, 
-  onSave 
+  onSave,
+  saving
 }) {
   const [totalBudget, setTotalBudget] = useState(initialTotal);
   const [budgetPeriod, setBudgetPeriod] = useState(initialPeriod);
@@ -165,10 +166,10 @@ export default function BudgetSettings({
           <button 
             className="btn btn-primary" 
             onClick={handleSaveSettings}
-            disabled={!isBalanced}
-            style={{ opacity: !isBalanced ? 0.6 : 1 }}
+            disabled={!isBalanced || saving}
+            style={{ opacity: !isBalanced || saving ? 0.6 : 1 }}
           >
-            <Save size={16} /> Save Changes
+            <Save size={16} /> {saving ? 'Saving…' : 'Save Changes'}
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Advisor from './Advisor';
 import { ArrowUpRight, TrendingDown, TrendingUp, AlertTriangle, ShieldCheck, HelpCircle } from 'lucide-react';
 
 export default function Insights({ categories, expenses, totalBudget, budgetPeriod }) {
@@ -95,6 +96,8 @@ export default function Insights({ categories, expenses, totalBudget, budgetPeri
         <h1 style={{ fontSize: '2rem', marginBottom: '0.25rem' }}>Visual Insights</h1>
         <p style={{ color: 'var(--slate-600)', fontSize: '0.95rem' }}>Deeper visual analytics and trends of your budget.</p>
       </div>
+
+      <Advisor />
 
       {/* Overview Cards Row */}
       <div className="metrics-grid" style={{ marginBottom: '2rem' }}>

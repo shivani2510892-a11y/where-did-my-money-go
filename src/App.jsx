@@ -17,6 +17,7 @@ import BudgetSettings from './components/BudgetSettings';
 import Insights from './components/Insights';
 import Profile from './components/Profile';
 import { supabase, signInWithGoogle, signOut } from './lib/supabase';
+import { loadUserData, saveBudgets, addTransaction, deleteTransaction, deleteAllUserData } from './lib/db';
 
 export default function App() {
   const [view, setView] = useState('dashboard'); // dashboard, expenses, budget, insights, profile
@@ -25,6 +26,20 @@ export default function App() {
   // Supabase auth session
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const userId = session?.user?.id;
+
+  // Budget data (loaded from Supabase Postgres)
+  const [totalBudget, setTotalBudget] = useState(0);
+  const [budgetPeriod, setBudgetPeriod] = useState('monthly');
+  const [categories, setCategories] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+
+  // Data/UI status
+  const [loadedFor, setLoadedFor] = useState(null); // userId whose data has finished loading
+  const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -37,6 +52,38 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Load this user's budgets + transactions whenever the signed-in user changes
+  useEffect(() => {
+    if (!userId) {
+      setLoadedFor(null);
+      setCategories([]);
+      setExpenses([]);
+      setTotalBudget(0);
+      setIsOnboarded(false);
+      setView('dashboard');
+      return;
+    }
+    let cancelled = false;
+    setLoadedFor(null);
+    setLoadError('');
+    loadUserData(userId)
+      .then((data) => {
+        if (cancelled) return;
+        setCategories(data.categories);
+        setExpenses(data.expenses);
+        setTotalBudget(data.totalBudget);
+        setBudgetPeriod(data.budgetPeriod);
+        setIsOnboarded(data.isOnboarded);
+        setLoadedFor(userId);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('Failed to load data', err);
+        setLoadError(err?.message || 'Could not load your data.');
+      });
+    return () => { cancelled = true; };
+  }, [userId, reloadKey]);
+
   const handleSignIn = async () => {
     const { error } = await signInWithGoogle();
     if (error) console.error('Google sign-in failed', error);
@@ -45,128 +92,92 @@ export default function App() {
   const handleSignOut = async () => {
     const { error } = await signOut();
     if (error) console.error('Sign out failed', error);
-    setView('dashboard');
   };
-  
-  // Core Budget State
-  const [user, setUser] = useState({
-    name: '',
-    email: '',
-    college: '',
-    isLoggedIn: false
-  });
-  const [totalBudget, setTotalBudget] = useState(0);
-  const [budgetPeriod, setBudgetPeriod] = useState('monthly');
-  const [categories, setCategories] = useState([]);
-  const [expenses, setExpenses] = useState([]);
 
-  // Load state on mount
-  useEffect(() => {
-    const localData = localStorage.getItem('wheredidmymoneygo_state');
-    if (localData) {
-      try {
-        const parsed = JSON.parse(localData);
-        setUser(parsed.user || { name: '', email: '', college: '', isLoggedIn: false });
-        setTotalBudget(parsed.totalBudget || 0);
-        setBudgetPeriod(parsed.budgetPeriod || 'monthly');
-        setCategories(parsed.categories || []);
-        setExpenses(parsed.expenses || []);
-        setIsOnboarded(parsed.isOnboarded || false);
-      } catch (err) {
-        console.error("Error loading local storage data", err);
-      }
+  // Runs a write, tracking saving/error state. Resolves true on success.
+  const runWrite = async (fn) => {
+    setSaving(true);
+    setError('');
+    try {
+      await fn();
+      return true;
+    } catch (err) {
+      console.error(err);
+      setError(err?.message || 'Something went wrong while saving. Please try again.');
+      return false;
+    } finally {
+      setSaving(false);
     }
-  }, []);
-
-  // Save state helper
-  const saveStateToLocalStorage = (newState) => {
-    localStorage.setItem('wheredidmymoneygo_state', JSON.stringify({
-      user: newState.user ?? user,
-      totalBudget: newState.totalBudget ?? totalBudget,
-      budgetPeriod: newState.budgetPeriod ?? budgetPeriod,
-      categories: newState.categories ?? categories,
-      expenses: newState.expenses ?? expenses,
-      isOnboarded: newState.isOnboarded ?? isOnboarded
-    }));
   };
 
-  // Onboarding Complete Handler
-  const handleOnboardingComplete = (data) => {
-    setUser({ ...data.user, isLoggedIn: true });
-    setTotalBudget(data.totalBudget);
-    setBudgetPeriod(data.budgetPeriod);
-    setCategories(data.categories);
-    setExpenses([]);
-    setIsOnboarded(true);
-    setView('dashboard');
-
-    saveStateToLocalStorage({
-      user: { ...data.user, isLoggedIn: true },
-      totalBudget: data.totalBudget,
-      budgetPeriod: data.budgetPeriod,
-      categories: data.categories,
-      expenses: [],
-      isOnboarded: true
+  const handleOnboardingComplete = (data) =>
+    runWrite(async () => {
+      await saveBudgets(userId, data.categories, data.budgetPeriod);
+      setTotalBudget(data.totalBudget);
+      setBudgetPeriod(data.budgetPeriod);
+      setCategories(data.categories);
+      setExpenses([]);
+      setIsOnboarded(true);
+      setView('dashboard');
     });
-  };
 
-  // Add Expense
-  const handleAddExpense = (newExp) => {
-    const updatedExpenses = [
-      ...expenses,
-      {
-        id: `exp_${Date.now()}`,
-        ...newExp
-      }
-    ];
-    setExpenses(updatedExpenses);
-    saveStateToLocalStorage({ expenses: updatedExpenses });
-  };
+  const handleAddExpense = (newExp) =>
+    runWrite(async () => {
+      const saved = await addTransaction(userId, newExp);
+      setExpenses((prev) => [...prev, saved]);
+    });
 
-  // Delete Expense
-  const handleDeleteExpense = (id) => {
-    const updatedExpenses = expenses.filter(exp => exp.id !== id);
-    setExpenses(updatedExpenses);
-    saveStateToLocalStorage({ expenses: updatedExpenses });
-  };
+  const handleDeleteExpense = (id) =>
+    runWrite(async () => {
+      await deleteTransaction(userId, id);
+      setExpenses((prev) => prev.filter((exp) => exp.id !== id));
+    });
 
-  // Save Settings Changes
   const handleSaveSettings = (settingsData) => {
-    setTotalBudget(settingsData.totalBudget);
-    setBudgetPeriod(settingsData.budgetPeriod);
-    setCategories(settingsData.categories);
-    setView('dashboard');
-
-    saveStateToLocalStorage({
-      totalBudget: settingsData.totalBudget,
-      budgetPeriod: settingsData.budgetPeriod,
-      categories: settingsData.categories
+    const removedKeys = categories
+      .filter((old) => !settingsData.categories.some((c) => c.id === old.id))
+      .map((c) => c.id);
+    return runWrite(async () => {
+      await saveBudgets(userId, settingsData.categories, settingsData.budgetPeriod, removedKeys);
+      setTotalBudget(settingsData.totalBudget);
+      setBudgetPeriod(settingsData.budgetPeriod);
+      setCategories(settingsData.categories);
+      setView('dashboard');
     });
   };
 
-  // Start fresh (wipe storage, return to landing page)
-  const handleResetApp = () => {
-    localStorage.removeItem('wheredidmymoneygo_state');
-    
-    // Reset to defaults
-    setUser({ name: '', email: '', college: '', isLoggedIn: false });
-    setTotalBudget(0);
-    setBudgetPeriod('monthly');
-    setCategories([]);
-    setExpenses([]);
-    setIsOnboarded(false);
-    setView('dashboard');
-  };
+  // Wipe this user's budgets + transactions and restart onboarding
+  const handleResetApp = () =>
+    runWrite(async () => {
+      await deleteAllUserData(userId);
+      setTotalBudget(0);
+      setBudgetPeriod('monthly');
+      setCategories([]);
+      setExpenses([]);
+      setIsOnboarded(false);
+      setView('dashboard');
+    });
 
-  // Identity comes from the Supabase session; college etc. still from local state
-  const authUser = session
+  // Identity comes from the Supabase session
+  const currentUser = session
     ? {
-        name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || '',
+        // Google users have a full name; email users fall back to the part before the @
+        name:
+          session.user.user_metadata?.full_name ||
+          session.user.user_metadata?.name ||
+          session.user.email?.split('@')[0] ||
+          '',
         email: session.user.email || '',
         isLoggedIn: true
       }
-    : null;
-  const currentUser = authUser ? { ...user, ...authUser } : user;
+    : { name: '', email: '', isLoggedIn: false };
+
+  const errorBanner = error ? (
+    <div className="app-error" role="alert">
+      <span>{error}</span>
+      <button onClick={() => setError('')} aria-label="Dismiss error">✕</button>
+    </div>
+  ) : null;
 
   // Render Sub views
   const renderActiveView = () => {
@@ -180,6 +191,7 @@ export default function App() {
             categories={categories}
             expenses={expenses}
             onAddExpense={handleAddExpense}
+            saving={saving}
           />
         );
       case 'expenses':
@@ -189,6 +201,7 @@ export default function App() {
             expenses={expenses}
             onAddExpense={handleAddExpense}
             onDeleteExpense={handleDeleteExpense}
+            saving={saving}
           />
         );
       case 'budget':
@@ -198,6 +211,7 @@ export default function App() {
             budgetPeriod={budgetPeriod}
             categories={categories}
             onSave={handleSaveSettings}
+            saving={saving}
           />
         );
       case 'insights':
@@ -218,6 +232,7 @@ export default function App() {
             categories={categories}
             onResetApp={handleResetApp}
             onSignOut={handleSignOut}
+            saving={saving}
           />
         );
       default:
@@ -225,15 +240,40 @@ export default function App() {
     }
   };
 
-  // Full-screen gates: auth check → landing (signed out) → onboarding (first run)
+  // Full-screen gates: auth check → landing (signed out) → data load → onboarding (first run)
   if (authLoading) {
-    return null;
+    return <div className="app-loading"><div className="spinner" /></div>;
   }
   if (!session) {
-    return <LandingPage onGetStarted={handleSignIn} onLoginGoogle={handleSignIn} />;
+    return <LandingPage onLoginGoogle={handleSignIn} />;
+  }
+  if (loadError) {
+    return (
+      <div className="app-loading">
+        <p style={{ fontWeight: 700 }}>We couldn't load your data</p>
+        <p style={{ color: 'var(--slate-600)', fontSize: '0.9rem', maxWidth: '24rem', textAlign: 'center' }}>{loadError}</p>
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <button className="btn btn-primary" onClick={() => setReloadKey((k) => k + 1)}>Retry</button>
+          <button className="btn btn-secondary" onClick={handleSignOut}>Sign Out</button>
+        </div>
+      </div>
+    );
+  }
+  if (loadedFor !== userId) {
+    return (
+      <div className="app-loading">
+        <div className="spinner" />
+        <p style={{ color: 'var(--slate-600)' }}>Loading your budget…</p>
+      </div>
+    );
   }
   if (!isOnboarded) {
-    return <Onboarding user={authUser} onComplete={handleOnboardingComplete} />;
+    return (
+      <>
+        {errorBanner}
+        <Onboarding user={currentUser} onComplete={handleOnboardingComplete} saving={saving} />
+      </>
+    );
   }
 
   // Sidebar link items config
@@ -322,6 +362,7 @@ export default function App() {
 
       {/* Main Content View Panel */}
       <main className="main-content">
+        {errorBanner}
         {renderActiveView()}
       </main>
 

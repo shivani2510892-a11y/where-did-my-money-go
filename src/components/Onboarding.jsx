@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowRight, ArrowLeft, Plus, Trash2, Check, ShieldAlert, Sparkles } from 'lucide-react';
 import { categoryLibrary } from '../data/categoryLibrary';
 
-export default function Onboarding({ user, onComplete }) {
+export default function Onboarding({ user, onComplete, saving }) {
   const [step, setStep] = useState(2); // 2: Budget Setting, 3: Categories, 4: Priorities, 5: Allocation (sign-in happens before onboarding)
   
   const [totalBudget, setTotalBudget] = useState('');
@@ -574,9 +574,9 @@ export default function Onboarding({ user, onComplete }) {
               <button 
                 className="btn btn-primary" 
                 onClick={handleProceed}
-                disabled={!isBalanced}
+                disabled={!isBalanced || saving}
               >
-                Let's Go! <Check size={16} />
+                {saving ? 'Saving…' : <>Let's Go! <Check size={16} /></>}
               </button>
             </div>
           </div>

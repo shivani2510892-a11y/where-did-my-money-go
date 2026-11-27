@@ -1485,3 +1485,96 @@ a {
   width: 1.5rem;
   height: 1.5rem;
 }
+
+
+/* Loading + error states */
+.app-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+.spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--slate-200, #e2e8f0);
+  border-top-color: var(--indigo-600, #4f46e5);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.app-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--rose-50, #fff1f2);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: var(--rose-600, #e11d48);
+  font-size: 0.9rem;
+}
+.app-error button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Email/password auth box (landing page) */
+.auth-box {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--slate-100, #f1f5f9);
+  border-radius: var(--radius-md);
+  padding: 0.25rem;
+}
+.auth-tab {
+  border: none;
+  background: transparent;
+  padding: 0.5rem;
+  border-radius: calc(var(--radius-md) - 2px);
+  font-weight: 600;
+  color: var(--slate-600);
+  cursor: pointer;
+}
+.auth-tab.active {
+  background: white;
+  color: var(--slate-950);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--slate-600);
+  font-size: 0.8rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--slate-200);
+}
+.auth-notice {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--emerald-50, #ecfdf5);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--emerald-600, #059669);
+  font-size: 0.9rem;
+}
