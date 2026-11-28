@@ -71,17 +71,17 @@ export default function Profile({ user, onResetApp, onSignOut, saving, categorie
         <h3 style={{ fontSize: '1.1rem', marginBottom: '1.25rem' }}>Workspace Statistics</h3>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem', fontSize: '0.9rem' }}>
-          <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--slate-50)', paddingBottom: '0.5rem' }}>
+          <div className="profile-stat-row" style={{ borderBottom: '1px solid var(--slate-50)', paddingBottom: '0.5rem' }}>
             <span style={{ color: 'var(--slate-600)' }}>Overall Budget</span>
             <span style={{ fontWeight: 700 }}>₹{totalBudget.toLocaleString()} / {budgetPeriod === 'weekly' ? 'week' : 'month'}</span>
           </div>
 
-          <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--slate-50)', paddingBottom: '0.5rem' }}>
+          <div className="profile-stat-row" style={{ borderBottom: '1px solid var(--slate-50)', paddingBottom: '0.5rem' }}>
             <span style={{ color: 'var(--slate-600)' }}>Active Categories</span>
             <span style={{ fontWeight: 700 }}>{categories.length} categories</span>
           </div>
 
-          <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between' }}>
+          <div className="profile-stat-row">
             <span style={{ color: 'var(--slate-600)' }}>Data Storage</span>
             <span style={{ fontWeight: 700, color: 'var(--emerald-600)', display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
               🟢 Synced to Supabase
@@ -112,7 +112,7 @@ export default function Profile({ user, onResetApp, onSignOut, saving, categorie
             <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--rose-600)', textAlign: 'center' }}>
               ⚠️ Are you absolutely sure? All data will be deleted permanently.
             </span>
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <div className="confirmation-actions">
               <button className="btn btn-secondary" onClick={() => setShowConfirmReset(false)} style={{ flex: 1 }}>
                 Cancel
               </button>

@@ -179,7 +179,7 @@ export default function Dashboard({
     <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
       
       {/* Greeting Header */}
-      <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+      <div className="page-header">
         <div>
           <h1 style={{ fontSize: '2rem', marginBottom: '0.25rem' }}>{getGreeting()}{user?.name ? `, ${user.name.split(' ')[0]}` : ''} 👋</h1>
           <p style={{ color: 'var(--slate-600)', fontSize: '0.95rem' }}>Here is where your money is going.</p>
@@ -252,7 +252,7 @@ export default function Dashboard({
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', gap: '2rem', marginBottom: '2rem' }}>
+      <div className="dashboard-content-grid">
         
         {/* Left Column: Categories List */}
         <div>
@@ -309,7 +309,7 @@ export default function Dashboard({
                       ></div>
                     </div>
 
-                    <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 600, color: remaining < 0 ? 'var(--rose-600)' : 'var(--slate-600)' }}>
+                    <div className="cat-remaining-row" style={{ fontSize: '0.75rem', fontWeight: 600, color: remaining < 0 ? 'var(--rose-600)' : 'var(--slate-600)' }}>
                       <span>{remaining < 0 ? 'Exceeded by' : 'Remaining'}</span>
                       <span>₹{Math.abs(remaining).toLocaleString()}</span>
                     </div>
@@ -383,7 +383,7 @@ export default function Dashboard({
                   
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label" style={{ fontSize: '0.8rem' }}>Simulated Spent (₹)</label>
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <div className="sim-amount-row">
                       <input 
                         type="number" 
                         placeholder="e.g. 500"

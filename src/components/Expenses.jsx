@@ -80,13 +80,13 @@ export default function Expenses({ categories, expenses, onAddExpense, onDeleteE
     <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
       
       {/* Title Header */}
-      <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+      <div className="page-header">
         <div>
           <h1 style={{ fontSize: '2rem', marginBottom: '0.25rem' }}>Expenses</h1>
           <p style={{ color: 'var(--slate-600)', fontSize: '0.95rem' }}>Search, filter, and export your spending logs.</p>
         </div>
         
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
+        <div className="page-header-actions">
           <button 
             className="btn btn-secondary" 
             onClick={handleExportCSV} 
@@ -121,7 +121,7 @@ export default function Expenses({ categories, expenses, onAddExpense, onDeleteE
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="form-input"
+                className="form-input expense-filter-select"
                 style={{ width: '160px', padding: '0.5rem' }}
               >
                 <option value="">All Categories</option>
@@ -138,7 +138,7 @@ export default function Expenses({ categories, expenses, onAddExpense, onDeleteE
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="form-input"
+                className="form-input expense-filter-select"
                 style={{ width: '160px', padding: '0.5rem' }}
               >
                 <option value="date-desc">Newest First</option>

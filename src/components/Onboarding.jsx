@@ -249,7 +249,7 @@ export default function Onboarding({ user, onComplete, saving }) {
             </div>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-              <div style={{ display: 'flex', gap: '1rem', width: '100%' }}>
+              <div className="onboarding-budget-period">
                 <button 
                   className={`btn ${budgetPeriod === 'weekly' ? 'btn-primary' : 'btn-secondary'}`}
                   style={{ flex: 1, padding: '1.25rem' }}
@@ -314,7 +314,7 @@ export default function Onboarding({ user, onComplete, saving }) {
               <p className="onboarding-subtitle">Select the categories you'd like to plan for.</p>
             </div>
             
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', background: 'var(--slate-100)', padding: '0.75rem 1.25rem', borderRadius: 'var(--radius-lg)' }}>
+            <div className="category-count-row" style={{ marginBottom: '1.5rem', background: 'var(--slate-100)', padding: '0.75rem 1.25rem', borderRadius: 'var(--radius-lg)' }}>
               <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Target category count:</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <button 
@@ -362,7 +362,7 @@ export default function Onboarding({ user, onComplete, saving }) {
               <span style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--slate-600)', display: 'block', marginBottom: '0.5rem' }}>
                 ➕ Create Custom Category
               </span>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <div className="custom-category-form-row">
                 <input 
                   type="text"
                   placeholder="e.g. Laundry, Cafe study"
@@ -408,7 +408,7 @@ export default function Onboarding({ user, onComplete, saving }) {
               {getActiveCategories().length === targetCategoryCount && <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Check size={14} /> Perfect!</span>}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div className="onboarding-footer">
               <button className="btn btn-secondary" onClick={handleBack}>
                 <ArrowLeft size={16} /> Back
               </button>
@@ -458,7 +458,7 @@ export default function Onboarding({ user, onComplete, saving }) {
               </div>
             </div>
             
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div className="onboarding-footer">
               <button className="btn btn-secondary" onClick={handleBack}>
                 <ArrowLeft size={16} /> Back
               </button>
@@ -477,7 +477,7 @@ export default function Onboarding({ user, onComplete, saving }) {
               <p className="onboarding-subtitle">Here is how we divided your ₹{totalBudget} based on priorities.</p>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginBottom: '1rem' }}>
+            <div className="allocation-mode-toggle">
               <button 
                 className={`btn btn-sm ${!isManualAdjust ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => {
@@ -567,7 +567,7 @@ export default function Onboarding({ user, onComplete, saving }) {
               </span>
             </div>
             
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.5rem' }}>
+            <div className="onboarding-footer" style={{ marginTop: '1.5rem' }}>
               <button className="btn btn-secondary" onClick={handleBack}>
                 <ArrowLeft size={16} /> Back
               </button>

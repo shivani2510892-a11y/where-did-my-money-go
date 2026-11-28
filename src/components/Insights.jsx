@@ -163,7 +163,7 @@ export default function Insights({ categories, expenses, totalBudget, budgetPeri
       </div>
 
       {/* Charts Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
+      <div className="insights-charts-grid">
         
         {/* Chart 1: Category Distribution Donut */}
         <div className="card">

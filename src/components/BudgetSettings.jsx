@@ -148,13 +148,13 @@ export default function BudgetSettings({
     <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
       
       {/* Header */}
-      <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+      <div className="page-header">
         <div>
           <h1 style={{ fontSize: '2rem', marginBottom: '0.25rem' }}>Budget Settings</h1>
           <p style={{ color: 'var(--slate-600)', fontSize: '0.95rem' }}>Plan where your money should go. Adjust splits and priorities.</p>
         </div>
         
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
+        <div className="page-header-actions">
           <button 
             className="btn btn-secondary" 
             onClick={handleAutoRebalance}
@@ -175,7 +175,7 @@ export default function BudgetSettings({
       </div>
 
       {/* Main Form Fields */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.8fr', gap: '2rem', marginBottom: '2rem' }}>
+      <div className="budget-settings-grid">
         
         {/* Left Column: Overall parameters and Add custom category */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
@@ -186,7 +186,7 @@ export default function BudgetSettings({
             
             <div className="form-group">
               <label className="form-label">Plan Cycle</label>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div className="budget-period-controls">
                 <button 
                   className={`btn btn-sm ${budgetPeriod === 'weekly' ? 'btn-primary' : 'btn-secondary'}`}
                   style={{ flex: 1 }}
@@ -282,8 +282,8 @@ export default function BudgetSettings({
                   
                   {/* Category Details */}
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontWeight: 600 }}>
+                    <div className="allocation-category-header">
+                      <span className="allocation-category-name" style={{ fontWeight: 600 }}>
                         <span style={{ fontSize: '1.15rem' }}>{cat.emoji}</span>
                         <span>{cat.name}</span>
                         <Trash2 
@@ -295,7 +295,7 @@ export default function BudgetSettings({
                       </span>
                       
                       {/* Priority toggle */}
-                      <div style={{ display: 'flex', gap: '0.25rem' }}>
+                      <div className="category-priority-actions">
                         {['HIGH', 'MEDIUM', 'LOW'].map(p => (
                           <button
                             key={p}
